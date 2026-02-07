@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-bg: #0f172a;
+  --brand-fg: #f8fafc;
+  --brand-accent: #38bdf8;
+}
+
+body {
+  @apply antialiased min-h-screen bg-slate-900 text-slate-100;
+}
