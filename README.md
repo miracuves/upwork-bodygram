@@ -13,10 +13,11 @@ Mobile-friendly web app: single-use access codes, branded Bodygram scan flow (ca
 
 ### 1. Where to add or edit access codes
 
-- **Option A (recommended):** Run the seed script with your codes:
+- **Option A (recommended):** Run the seed script. By default it adds **100 demo codes** (`DEMO-001` through `DEMO-100`). To use custom codes:
   ```bash
   SEED_CODES=YOUR-CODE-1,YOUR-CODE-2 npm run db:seed
   ```
+  Without `SEED_CODES`, `npm run db:seed` creates `DEMO-001`, `DEMO-002`, … `DEMO-100`.
 - **Option B:** Insert directly into the database. Table: `codes`. Columns: `code` (unique), `used_at` (NULL until used), `created_at`. Example (SQLite):
   ```sql
   INSERT INTO codes (code) VALUES ('MY-ACCESS-CODE');
@@ -59,12 +60,22 @@ npm run db:seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Use a seeded code (e.g. `DEMO-CODE-001`) to test.
+Open [http://localhost:3000](http://localhost:3000). Use a seeded code (e.g. `DEMO-001` or `DEMO-100`) to test.
 
 ## Deployment
 
+### Railway (from GitHub)
+
+1. **Connect repo** — In Railway, create a new project from your GitHub repo (e.g. `miracuves/upwork-bodygram`).
+2. **Start command** — In the service settings, set **Start Command** to: `npm run start:seed`. This runs the seed (100 demo codes: `DEMO-001` … `DEMO-100`) then starts the app. Existing codes are not duplicated.
+3. **Persist the database** — Add a **Volume** and mount it at your app root (e.g. so `./data` is on the volume). Set `DATABASE_URL=file:./data/bodygram.db` so the SQLite file survives redeploys.
+4. **Env vars** — Set `BODYGRAM_CLIENT_ID`, `STAFF_EMAIL`, `JWT_SECRET`, and email (Resend or SMTP) in the Railway dashboard.
+5. **Demo codes** — After deploy, use any of `DEMO-001` through `DEMO-100` to sign in.
+
+### Other hosts
+
 - **Vercel:** This app uses SQLite (file-based). Vercel serverless does not support writable SQLite. For production on Vercel, use **Vercel Postgres** (or another Postgres) and set `DATABASE_URL` to the Postgres connection string. You would need to replace the SQLite layer in `lib/db.ts` with a Postgres client (e.g. `@vercel/postgres` or `pg`).
-- **Railway / Render / Fly.io:** These support a persistent filesystem. Keep `DATABASE_URL=file:./data/bodygram.db` and ensure the `data` directory is persisted (or use their Postgres and adapt `lib/db.ts`).
+- **Render / Fly.io:** Use Start Command `npm run start:seed` and a persistent disk for `data/` so the SQLite DB persists.
 - Set all env vars in the host’s dashboard. Do not commit `.env`.
 
 ## Testing on mobile

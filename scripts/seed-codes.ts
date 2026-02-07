@@ -27,12 +27,13 @@ db.exec(`
 
 const seedCodes = process.env.SEED_CODES
   ? process.env.SEED_CODES.split(",").map((c) => c.trim()).filter(Boolean)
-  : ["DEMO-CODE-001", "DEMO-CODE-002"];
+  : Array.from({ length: 100 }, (_, i) => `DEMO-${String(i + 1).padStart(3, "0")}`);
 
 const insert = db.prepare("INSERT OR IGNORE INTO codes (code) VALUES (?)");
+let added = 0;
 for (const code of seedCodes) {
-  insert.run(code);
-  console.log("Added code:", code);
+  const info = insert.run(code);
+  if (info.changes > 0) added++;
 }
 db.close();
-console.log("Seed done.");
+console.log(`Seed done. ${added} new code(s) added (${seedCodes.length} total in batch).`);

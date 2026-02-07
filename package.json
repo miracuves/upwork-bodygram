@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "start:seed": "npm run db:seed && npm start",
     "lint": "next lint",
     "db:seed": "tsx scripts/seed-codes.ts"
   },
